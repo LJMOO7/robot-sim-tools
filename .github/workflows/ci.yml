@@ -1,0 +1,25 @@
+name: Robot tool tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  deployment-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: tools
+      - uses: actions/checkout@v6
+        with:
+          repository: LJMOO7/2026CampClaude
+          ref: main
+          path: robot
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Test field-picker download and cache behavior
+        env:
+          ROBOT_CHECKOUT: ${{ github.workspace }}/robot
+        run: python3 -m unittest discover -s tools/tests -v
