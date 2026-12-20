@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reads every wave in training/batch, criticises the trips and writes summary.json + criticism.md.
+"""Reads every wave in the robot checkout's training/batch, criticises the trips and writes summary.json + criticism.md.
 
 Each wave tries one setting of the curve fitter (BezierRoute handle length and long-leg waypoint spacing) on the
 same trips as the other waves of its round, so differences between settings are the settings, not the trips.
@@ -7,7 +7,9 @@ same trips as the other waves of its round, so differences between settings are 
 import glob, json, os, sys, statistics as st
 from collections import Counter, defaultdict
 
-BATCH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'training', 'batch')
+# The robot checkout's training/batch folder: the first argument, or ../2026CampClaude next to this repo.
+BATCH = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), '..', '..', '2026CampClaude', 'training', 'batch')
 VARIANTS = [(0.3333, 2.0), (0.25, 2.0), (0.45, 2.0), (0.3333, 1.2), (0.3333, 3.5), (0.45, 3.5)]
 
 

@@ -1,8 +1,12 @@
 #!/bin/bash
 # Training waves: up to 20 waves, each at most 20 real trips driven by the real robot code in the simulator,
 # a few JVMs at once. After each wave the trips are criticised and the next wave tries another curve setting.
-# Stop early with: touch training/batch/STOP
-cd "$(dirname "$0")/../.." || exit 1
+# Usage: training/run.sh [robot checkout]   (default: ../2026CampClaude next to this repo)
+# Stop early with: touch <robot checkout>/training/batch/STOP
+TOOLS="$(cd "$(dirname "$0")" && pwd)"
+ROBOT="${1:-$TOOLS/../../2026CampClaude}"
+cd "$ROBOT" || { echo "error: can't open the robot checkout $ROBOT" >&2; exit 1; }
+[ -x ./gradlew ] || { echo "error: $ROBOT has no gradlew; pass the robot repo's top folder" >&2; exit 1; }
 mkdir -p training/batch
 rm -f training/batch/STOP training/batch/paths.jsonl
 MAX_WAVES=${MAX_WAVES:-20}
@@ -19,5 +23,5 @@ for ((w = 1; w <= MAX_WAVES; w++)); do
   echo "wave $w: handle $handle, long-leg $maxleg, trips seed $seed"
   TRAINING=1 TRAINING_RUN=$(date +%s)$w TRAINING_WAVE=$w TRAINING_TRIPS=20 TRAINING_SEED=$seed BEZIER_HANDLE=$handle BEZIER_MAXLEG=$maxleg TRAIN_SHARDS=${TRAIN_SHARDS:-3} \
     nice -n 10 ./gradlew test -q --max-workers=${TRAIN_SHARDS:-3} > training/batch/gradle.log 2>&1
-  python3 -I tools/training/analyze.py
+  python3 -I "$TOOLS/analyze.py" "$PWD/training/batch"
 done
