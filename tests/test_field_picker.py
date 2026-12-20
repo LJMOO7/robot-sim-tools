@@ -59,9 +59,12 @@ class FetchTests(unittest.TestCase):
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
         # Substitute only the remote address, keeping the production task unchanged.
-        script = SCRIPT.read_text().replace(
-            'https://codeload.github.com/LJMOO7/field-picker/zip/${fieldPickerCommit}',
-            f'http://127.0.0.1:{self.server.server_port}/archive.zip')
+        script = SCRIPT.read_text()
+        # Accept checkouts from before and after the repository rename.
+        for repository in ('field-picker', 'field-pather'):
+            script = script.replace(
+                'https://codeload.github.com/LJMOO7/' + repository + '/zip/${fieldPickerCommit}',
+                f'http://127.0.0.1:{self.server.server_port}/archive.zip')
         (self.project / 'field-picker.gradle').write_text(script)
         (self.project / 'settings.gradle').write_text("rootProject.name = 'fetch-fixture'\n")
         (self.project / 'build.gradle').write_text("apply from: 'field-picker.gradle'\n")
@@ -97,7 +100,7 @@ class FetchTests(unittest.TestCase):
         self.assertEqual(self.requests, 1)
 
     def test_offline_without_copy_fails_without_network(self):
-        self.assertIn('No complete field picker', self.run_task(offline=True, success=False))
+        self.assertRegex(self.run_task(offline=True, success=False), r'No complete field (?:picker|pather)')
         self.assertEqual(self.requests, 0)
 
     def test_bad_zip_preserves_all_existing_assets_and_stamp(self):
@@ -131,7 +134,7 @@ class FetchTests(unittest.TestCase):
         self.run_task(offline=True)
         self.assertEqual(self.snapshot(), expected)
         (self.deploy / 'pather.js').unlink()
-        self.assertIn('Local field picker is incomplete', self.run_task(offline=True, success=False))
+        self.assertRegex(self.run_task(offline=True, success=False), r'Local field (?:picker|pather) is incomplete')
         self.assertEqual(self.requests, 1)
 
 
